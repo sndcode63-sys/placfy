@@ -52,13 +52,8 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
           emit(WorkspaceSelectionRequired(user: user, workspaces: workspaces));
           return;
         } else {
-          // Fallback workspace
-          activeWs = const WorkspaceModel(
-            id: 5,
-            tenantId: 'bb6d8f1f-8dd2-4d9a-9759-89a05010d7a9',
-            name: 'Testing Workspace',
-            slug: 'testing-workspace',
-          );
+          emit(const AuthFailure('No workspace is assigned to this account.'));
+          return;
         }
       }
 

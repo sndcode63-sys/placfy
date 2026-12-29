@@ -6,16 +6,10 @@ class AppConstants {
   // API BASE URLS & NETWORK CONFIGURATION
   // ==========================================
   static const String apiBaseUrl =
-      'https://55c3-47-11-18-126.ngrok-free.app/api/v1';
+      'https://nondiastatic-representational-liana.ngrok-free.dev/api/v1';
   static const String apiLocalBaseUrl = 'http://127.0.0.1:8000/api/v1';
   static const String ngrokSkipHeader = 'ngrok-skip-browser-warning';
   static const String ngrokSkipHeaderValue = '69420';
-
-  // Default Test Credentials
-  static const String testEmail = 'employee@testing.com';
-  static const String testPassword = 'Password123!';
-  static const String testWorkspaceSlug = 'testing-workspace';
-  static const int testEntityId = 5;
 
   // ==========================================
   // API ENDPOINTS
@@ -90,6 +84,42 @@ class AppConstants {
   static String jobs(String slug) => '/workspaces/$slug/jobs/';
   static String customInterviews(String slug) =>
       '/workspaces/$slug/custom-interviews/';
+
+  // --- Tasks, Task Tracking & AI Report-to-Checklist Endpoints ---
+  static String tasks(String slug) => '/workspaces/$slug/tasks/';
+  static String tasksActiveTimer(String slug) =>
+      '/workspaces/$slug/tasks/active-timer/';
+  static String taskDetail(String slug, String taskId) =>
+      '/workspaces/$slug/tasks/$taskId/';
+  static String taskUpdateStatus(String slug, String taskId) =>
+      '/workspaces/$slug/tasks/$taskId/update-status/';
+  static String taskChecklist(String slug, String taskId) =>
+      '/workspaces/$slug/tasks/$taskId/checklist/';
+  static String taskProgress(String slug, String taskId) =>
+      '/workspaces/$slug/tasks/$taskId/progress/';
+  static String taskTimeEntries(String slug, String taskId) =>
+      '/workspaces/$slug/tasks/$taskId/time-entries/';
+  static String taskStopTimeEntry(
+          String slug, String taskId, dynamic timeEntryId) =>
+      '/workspaces/$slug/tasks/$taskId/time-entries/$timeEntryId/stop/';
+  static String taskAttachments(String slug, String taskId) =>
+      '/workspaces/$slug/tasks/$taskId/attachments/';
+  static String taskComments(String slug, String taskId) =>
+      '/workspaces/$slug/tasks/$taskId/comments/';
+  static String taskConversations(String slug, String taskId) =>
+      '/workspaces/$slug/tasks/$taskId/conversations/';
+  static String taskMarkConversationsRead(String slug, String taskId) =>
+      '/workspaces/$slug/tasks/$taskId/conversations/mark-all-read/';
+  static String taskAiProcessReport(String slug, String taskId) =>
+      '/workspaces/$slug/tasks/$taskId/ai-process-report/';
+  static String taskAiConfirmReport(
+          String slug, String taskId, String logUuid) =>
+      '/workspaces/$slug/tasks/$taskId/ai-process-report/$logUuid/confirm/';
+  static String taskAiRevertReport(
+          String slug, String taskId, String logUuid) =>
+      '/workspaces/$slug/tasks/$taskId/ai-process-report/$logUuid/revert/';
+  static String taskAiReportLogs(String slug, String taskId) =>
+      '/workspaces/$slug/tasks/$taskId/ai-report-logs/';
 
   // Placfy Clouds info for Showcase
   static const List<Map<String, dynamic>> placfyClouds = [

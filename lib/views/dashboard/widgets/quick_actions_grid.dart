@@ -30,10 +30,17 @@ class QuickActionsGrid extends StatelessWidget {
 
     final tiles = <Widget>[
       _ActionTile(
+        title: 'My tasks',
+        subtitle: 'Track & upload reports',
+        icon: Icons.task_alt_rounded,
+        color: AppColors.primary,
+        onTap: () => goTo(4),
+      ),
+      _ActionTile(
         title: 'History',
         subtitle: 'Attendance logs',
         icon: Icons.history_rounded,
-        color: AppColors.primary,
+        color: AppColors.accent,
         onTap: () => goTo(1),
       ),
       if (onboarded)
@@ -50,13 +57,6 @@ class QuickActionsGrid extends StatelessWidget {
         icon: Icons.insights_rounded,
         color: AppColors.violet,
         onTap: () => goTo(2),
-      ),
-      _ActionTile(
-        title: 'Profile',
-        subtitle: 'Account & shift',
-        icon: Icons.person_rounded,
-        color: AppColors.accentPink,
-        onTap: () => goTo(3),
       ),
     ];
 

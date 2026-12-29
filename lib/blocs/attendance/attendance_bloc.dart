@@ -501,7 +501,10 @@ class AttendanceBloc extends Bloc<AttendanceEvent, AttendanceState> {
         newOnBreak = shift.isOnBreak;
         if (newOnBreak) {
           bName = shift.activeBreakName ?? bName;
-          bStart = (shift.breakStartedAt ?? bStart ?? DateTime.now()) as DateTime?;
+          final parsedStart = shift.breakStartedAt != null
+              ? DateTime.tryParse(shift.breakStartedAt!)?.toLocal()
+              : null;
+          bStart = parsedStart ?? bStart ?? DateTime.now();
         }
       } else if (!live && snap != null && snap['onBreak'] == true) {
         newOnBreak = true; // cold start: restore the break that was running

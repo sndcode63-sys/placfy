@@ -77,13 +77,11 @@ class PayrollBloc extends Bloc<PayrollEvent, PayrollState> {
       emit(state.copyWith(selectedPayslip: found));
     });
 
-    on<DownloadPayslipEvent>((event, emit) async {
+    on<DownloadPayslipEvent>((event, emit) {
       if (state.selectedPayslip == null) return;
-      emit(state.copyWith(isDownloading: true));
-      await Future.delayed(const Duration(milliseconds: 700));
       emit(state.copyWith(
         isDownloading: false,
-        notification: 'Digitally signed PDF for ${state.selectedPayslip?.monthYear} downloaded.',
+        notification: 'Payslip download API is not connected yet.',
       ));
     });
   }

@@ -121,9 +121,11 @@ class LeaveBloc extends Bloc<LeaveEvent, LeaveState> {
     LoadLeavesEvent event,
     Emitter<LeaveState> emit,
   ) async {
-    final slug = event.workspaceSlug ??
-        await _storage.getActiveWorkspace() ??
-        'testing-workspace';
+    final slug = event.workspaceSlug ?? await _storage.getActiveWorkspace();
+    if (slug == null || slug.isEmpty) {
+      emit(state.copyWith(isLoading: false));
+      return;
+    }
     final entityId = event.entityId ?? await _storage.getActiveEntityId();
 
     emit(state.copyWith(
@@ -155,9 +157,11 @@ class LeaveBloc extends Bloc<LeaveEvent, LeaveState> {
   Future<void> _onApplyLeave(ApplyLeaveEvent event, Emitter<LeaveState> emit) async {
     emit(state.copyWith(isSubmitting: true));
 
-    final slug = state.activeWorkspaceSlug ??
-        await _storage.getActiveWorkspace() ??
-        'testing-workspace';
+    final slug = state.activeWorkspaceSlug ?? await _storage.getActiveWorkspace();
+    if (slug == null || slug.isEmpty) {
+      emit(state.copyWith(isSubmitting: false));
+      return;
+    }
     final entityId = state.activeEntityId ?? await _storage.getActiveEntityId();
 
     final newRequest = await _leaveRepository.submitLeaveRequest(

@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'app_colors.dart';
 
 class AppTheme {
   AppTheme._();
 
-  /// Every text in the app uses Inter (bundled in assets/fonts).
-  static const String fontFamily = 'Inter';
+  /// Primary UI font family loaded via google_fonts (Inter for body,
+  /// Plus Jakarta Sans for headings & display).
+  static String get fontFamily => GoogleFonts.inter().fontFamily ?? 'Inter';
 
   /// Kept so older call sites / tests keep compiling — the app is light only.
   static ThemeData get darkTheme => lightTheme;
@@ -29,41 +31,66 @@ class AppTheme {
       colorScheme: scheme,
     );
 
-    final textTheme = base.textTheme
+    final textTheme = GoogleFonts.interTextTheme(base.textTheme)
         .apply(
-          fontFamily: fontFamily,
           bodyColor: AppColors.textPrimary,
           displayColor: AppColors.textPrimary,
         )
         .copyWith(
-          headlineMedium: const TextStyle(
+          displayLarge: GoogleFonts.plusJakartaSans(
+            fontSize: 34,
+            fontWeight: FontWeight.w800,
+            letterSpacing: -0.9,
+            height: 1.15,
+            color: AppColors.textPrimary,
+          ),
+          headlineMedium: GoogleFonts.plusJakartaSans(
             fontSize: 28,
             fontWeight: FontWeight.w800,
-            letterSpacing: -0.6,
+            letterSpacing: -0.7,
+            height: 1.2,
             color: AppColors.textPrimary,
           ),
-          titleLarge: const TextStyle(
+          titleLarge: GoogleFonts.plusJakartaSans(
             fontSize: 20,
             fontWeight: FontWeight.w700,
-            letterSpacing: -0.3,
+            letterSpacing: -0.4,
+            height: 1.25,
             color: AppColors.textPrimary,
           ),
-          titleMedium: const TextStyle(
+          titleMedium: GoogleFonts.plusJakartaSans(
             fontSize: 16,
             fontWeight: FontWeight.w600,
+            letterSpacing: -0.2,
+            height: 1.3,
             color: AppColors.textPrimary,
           ),
-          bodyLarge: const TextStyle(
+          titleSmall: GoogleFonts.plusJakartaSans(
+            fontSize: 14,
+            fontWeight: FontWeight.w600,
+            letterSpacing: -0.1,
+            color: AppColors.textPrimary,
+          ),
+          bodyLarge: GoogleFonts.inter(
             fontSize: 15,
+            height: 1.45,
             color: AppColors.textPrimary,
           ),
-          bodyMedium: const TextStyle(
+          bodyMedium: GoogleFonts.inter(
             fontSize: 13.5,
+            height: 1.45,
             color: AppColors.textSecondary,
           ),
-          labelSmall: const TextStyle(
+          labelLarge: GoogleFonts.plusJakartaSans(
+            fontSize: 14,
+            fontWeight: FontWeight.w700,
+            letterSpacing: 0.1,
+            color: AppColors.textPrimary,
+          ),
+          labelSmall: GoogleFonts.inter(
             fontSize: 11,
             fontWeight: FontWeight.w500,
+            letterSpacing: 0.1,
             color: AppColors.textMuted,
           ),
         );
@@ -89,10 +116,8 @@ class AppTheme {
         behavior: SnackBarBehavior.floating,
         backgroundColor: Colors.white,
         elevation: 6,
-        // shadowColor: const Color(0x330F172A),
         insetPadding: const EdgeInsets.fromLTRB(16, 0, 16, 110),
-        contentTextStyle: const TextStyle(
-          fontFamily: fontFamily,
+        contentTextStyle: GoogleFonts.inter(
           fontSize: 13.5,
           fontWeight: FontWeight.w500,
           color: AppColors.textPrimary,

@@ -12,6 +12,7 @@ import 'attendance/attendance_leaves_view.dart';
 import 'dashboard/employee_dashboard_view.dart';
 import 'profile/profile_view.dart';
 import 'summary/summary_view.dart';
+import 'tasks/tasks_list_view.dart';
 
 class MainNavigationScreen extends StatelessWidget {
   const MainNavigationScreen({super.key});
@@ -37,6 +38,11 @@ class MainNavigationScreen extends StatelessWidget {
       activeIcon: Icons.person_rounded,
       label: 'Profile',
     ),
+    NavItemData(
+      icon: Icons.task_alt_outlined,
+      activeIcon: Icons.task_alt_rounded,
+      label: 'Tasks',
+    ),
   ];
 
   static const _screens = <Widget>[
@@ -44,6 +50,7 @@ class MainNavigationScreen extends StatelessWidget {
     AttendanceLeavesView(),
     SummaryView(),
     ProfileView(),
+    TasksListView(),
   ];
 
   @override
@@ -108,7 +115,7 @@ class _Header extends StatelessWidget {
   final int tabIndex;
   const _Header({required this.tabIndex});
 
-  static const _titles = ['Home', 'History', 'Summary', 'Profile'];
+  static const _titles = ['Home', 'History', 'Summary', 'Profile', 'Tasks'];
 
   static String _greeting() {
     final h = DateTime.now().hour;

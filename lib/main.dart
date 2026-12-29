@@ -8,9 +8,12 @@ import 'blocs/navigation/navigation_bloc.dart';
 import 'blocs/attendance/attendance_bloc.dart';
 import 'blocs/leave/leave_bloc.dart';
 import 'blocs/preferences/preferences_bloc.dart';
+import 'blocs/task/task_bloc.dart';
+import 'blocs/task/task_event.dart';
 import 'repositories/auth_repository.dart';
 import 'repositories/attendance_repository.dart';
 import 'repositories/leave_repository.dart';
+import 'repositories/task_repository.dart';
 import 'views/splash/splash_screen.dart';
 
 void main() {
@@ -42,6 +45,7 @@ class _PlacfyAppState extends State<PlacfyApp> {
   late final AuthRepository _authRepository;
   late final AttendanceRepository _attendanceRepository;
   late final LeaveRepository _leaveRepository;
+  late final TaskRepository _taskRepository;
 
   @override
   void initState() {
@@ -52,6 +56,10 @@ class _PlacfyAppState extends State<PlacfyApp> {
       storage: _authRepository.storage,
     );
     _leaveRepository = LeaveRepository(
+      apiClient: _authRepository.apiClient,
+      storage: _authRepository.storage,
+    );
+    _taskRepository = TaskRepository(
       apiClient: _authRepository.apiClient,
       storage: _authRepository.storage,
     );
@@ -77,6 +85,12 @@ class _PlacfyAppState extends State<PlacfyApp> {
             storage: _authRepository.storage,
           ),
         ),
+        BlocProvider<TaskBloc>(
+          create: (_) => TaskBloc(
+            taskRepository: _taskRepository,
+            storage: _authRepository.storage,
+          ),
+        ),
         BlocProvider<PreferencesBloc>(create: (_) => PreferencesBloc()),
       ],
       child: BlocListener<AuthBloc, AuthState>(
@@ -89,6 +103,10 @@ class _PlacfyAppState extends State<PlacfyApp> {
                   entityId: entityId,
                 ));
             context.read<LeaveBloc>().add(LoadLeavesEvent(
+                  workspaceSlug: slug,
+                  entityId: entityId,
+                ));
+            context.read<TaskBloc>().add(LoadTasksEvent(
                   workspaceSlug: slug,
                   entityId: entityId,
                 ));

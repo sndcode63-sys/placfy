@@ -155,9 +155,11 @@ class TalentBloc extends Bloc<TalentEvent, TalentState> {
     LoadWorkspaceMembersEvent event,
     Emitter<TalentState> emit,
   ) async {
-    final slug = event.workspaceSlug ??
-        await _storage.getActiveWorkspace() ??
-        'testing-workspace';
+    final slug = event.workspaceSlug ?? await _storage.getActiveWorkspace();
+    if (slug == null || slug.isEmpty) {
+      emit(state.copyWith(isLoadingMembers: false));
+      return;
+    }
     final entityId = event.entityId ?? await _storage.getActiveEntityId();
 
     emit(state.copyWith(isLoadingMembers: true));
