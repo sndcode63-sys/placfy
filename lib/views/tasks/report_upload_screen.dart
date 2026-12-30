@@ -48,6 +48,7 @@ class _ReportUploadScreenState extends State<ReportUploadScreen> {
 
   // Option C: existing attachment
   int? _selectedAttachmentId;
+  bool _awaitingFinalize = false;
 
   // Preview selection state
   String? _activePreviewLogUuid;
@@ -157,6 +158,7 @@ class _ReportUploadScreenState extends State<ReportUploadScreen> {
         );
         return;
       }
+      _awaitingFinalize = mode == 'apply';
       bloc.add(ProcessAiReportFileEvent(
         taskId: widget.taskId,
         filePath: _selectedFilePath!,
@@ -175,6 +177,7 @@ class _ReportUploadScreenState extends State<ReportUploadScreen> {
         );
         return;
       }
+      _awaitingFinalize = mode == 'apply';
       bloc.add(ProcessAiReportTextEvent(
         taskId: widget.taskId,
         reportText: _reportTextController.text,
@@ -191,6 +194,7 @@ class _ReportUploadScreenState extends State<ReportUploadScreen> {
         );
         return;
       }
+      _awaitingFinalize = mode == 'apply';
       bloc.add(ProcessAiReportAttachmentEvent(
         taskId: widget.taskId,
         attachmentId: _selectedAttachmentId!,
@@ -215,6 +219,7 @@ class _ReportUploadScreenState extends State<ReportUploadScreen> {
         editedNewItems['$idx'] = {'title': ctrl.text.trim()};
       }
     }
+    _awaitingFinalize = true;
     context.read<TaskBloc>().add(ConfirmAiReportEvent(
           taskId: widget.taskId,
           logUuid: log.uuid,
@@ -243,6 +248,7 @@ class _ReportUploadScreenState extends State<ReportUploadScreen> {
           TextButton(
             onPressed: () {
               Navigator.pop(ctx);
+              _awaitingFinalize = false;
               context.read<TaskBloc>().add(RevertAiReportEvent(
                     taskId: widget.taskId,
                     logUuid: log.uuid,
@@ -277,9 +283,15 @@ class _ReportUploadScreenState extends State<ReportUploadScreen> {
         child: BlocConsumer<TaskBloc, TaskState>(
           listener: (context, state) {
             if (state.successMessage != null) {
+              final shouldPop = _awaitingFinalize;
+              _awaitingFinalize = false;
               showSuccessSnack(context, state.successMessage!);
               context.read<TaskBloc>().add(const ClearTaskFeedbackEvent());
+              if (shouldPop && Navigator.of(context).canPop()) {
+                Navigator.of(context).pop();
+              }
             } else if (state.errorMessage != null) {
+              _awaitingFinalize = false;
               showErrorSnack(context, state.errorTitle, state.errorMessage!);
               context.read<TaskBloc>().add(const ClearTaskFeedbackEvent());
             }

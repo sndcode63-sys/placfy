@@ -4,11 +4,14 @@ import '../../blocs/attendance/attendance_bloc.dart';
 import '../../blocs/auth/auth_bloc.dart';
 import '../../blocs/auth/auth_event.dart';
 import '../../blocs/auth/auth_state.dart';
+import '../../blocs/task/task_bloc.dart';
+import '../../blocs/task/task_event.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/widgets/common_widgets.dart';
 import '../../core/widgets/floating_nav_bar.dart';
 import '../../core/widgets/glass_card.dart';
 import '../../core/widgets/glass_dialog.dart';
+import '../../core/widgets/motion.dart';
 import '../attendance/widgets/apply_leave_sheet.dart';
 import 'widgets/quick_actions_grid.dart';
 import 'widgets/stop_timer_card.dart';
@@ -21,9 +24,16 @@ class EmployeeDashboardView extends StatelessWidget {
     authBloc.add(const RefreshProfileData());
     final authState = authBloc.state;
     if (authState is Authenticated) {
+      final slug = authState.activeWorkspace.slug;
+      final entityId = authState.activeEntity?.id;
       context.read<AttendanceBloc>().add(LoadAttendanceEvent(
-            workspaceSlug: authState.activeWorkspace.slug,
-            entityId: authState.activeEntity?.id,
+            workspaceSlug: slug,
+            entityId: entityId,
+          ));
+      context.read<TaskBloc>().add(LoadTasksEvent(
+            workspaceSlug: slug,
+            entityId: entityId,
+            silent: true,
           ));
     } else {
       context.read<AttendanceBloc>().add(const LoadAttendanceEvent());
@@ -41,18 +51,29 @@ class EmployeeDashboardView extends StatelessWidget {
         padding: EdgeInsets.fromLTRB(
           20,
           10,
-
           20,
           FloatingNavBar.reserve(context),
         ),
         children: [
-          const StopTimerCard(),
+          const FadeSlideIn(
+            delay: Duration(milliseconds: 20),
+            child: StopTimerCard(),
+          ),
           const SizedBox(height: 14),
-          const _WorkspaceCard(),
-          const SectionTitle('Quick actions'),
-          QuickActionsGrid(
-            onApplyLeave: () =>
-                showGlassSheet<void>(context, (_) => const ApplyLeaveSheet()),
+          const FadeSlideIn(
+            delay: Duration(milliseconds: 90),
+            child: _WorkspaceCard(),
+          ),
+          const FadeSlideIn(
+            delay: Duration(milliseconds: 140),
+            child: SectionTitle('Quick actions'),
+          ),
+          FadeSlideIn(
+            delay: const Duration(milliseconds: 190),
+            child: QuickActionsGrid(
+              onApplyLeave: () =>
+                  showGlassSheet<void>(context, (_) => const ApplyLeaveSheet()),
+            ),
           ),
         ],
       ),

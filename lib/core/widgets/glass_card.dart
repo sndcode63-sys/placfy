@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../theme/app_colors.dart';
+import 'motion.dart';
 
 /// Solid white card surface used across the app (name kept for compatibility).
 class GlassCard extends StatelessWidget {
@@ -47,7 +48,9 @@ class GlassCard extends StatelessWidget {
       child: content,
     );
 
-    return Container(
+    final card = AnimatedContainer(
+      duration: const Duration(milliseconds: 220),
+      curve: Curves.easeOutCubic,
       margin: margin ?? const EdgeInsets.symmetric(vertical: 6),
       decoration: BoxDecoration(
         color: backgroundColor ?? Colors.white,
@@ -70,5 +73,7 @@ class GlassCard extends StatelessWidget {
       ),
       child: content,
     );
+
+    return onTap != null ? TapScale(child: card) : card;
   }
 }

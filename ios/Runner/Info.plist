@@ -49,6 +49,20 @@
 	</dict>
 	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
+	<key>NSCameraUsageDescription</key>
+	<string>Placfy needs camera access to capture your selfie for attendance check-in and check-out verification.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Placfy needs photo library access so you can attach images to tasks and work reports.</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>Placfy needs permission to save downloaded images and reports to your device.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Placfy uses your location to verify that you are within the office geo-fence during attendance check-in and check-out.</string>
+	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
+	<string>Placfy uses your location to verify attendance geo-fence boundaries during your shift.</string>
+	<key>UIFileSharingEnabled</key>
+	<true/>
+	<key>LSSupportsOpeningDocumentsInPlace</key>
+	<true/>
 	<key>UILaunchStoryboardName</key>
 	<string>LaunchScreen</string>
 	<key>UIMainStoryboardFile</key>

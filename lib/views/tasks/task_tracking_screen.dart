@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../blocs/task/task_bloc.dart';
 import '../../blocs/task/task_event.dart';
 import '../../blocs/task/task_state.dart';
+import '../../core/service/file_download_service.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/widgets/app_background.dart';
 import '../../core/widgets/app_text_field.dart';
@@ -32,11 +33,24 @@ class TaskTrackingScreen extends StatefulWidget {
 }
 
 class _TaskTrackingScreenState extends State<TaskTrackingScreen> {
+  static String _cleanExecutionNote(String raw) {
+    return raw
+        .replaceFirst(RegExp(r'^\s*\[[^\]]*•[^\]]*\]\s*'), '')
+        .replaceFirst(
+          RegExp(r'^\s*\[[^\]]*\.(pdf|docx|eml|txt)\]\s*',
+              caseSensitive: false),
+          '',
+        )
+        .trim();
+  }
+
   Timer? _pollTimer;
   Timer? _ticker;
   DateTime _now = DateTime.now();
   int _selectedSection = 0; // 0=Checklist, 1=Time, 2=Files, 3=Comments, 4=Messages
   bool _markedReadOnce = false;
+  final Set<String> _downloadingKeys = {};
+  final FileDownloadService _downloadService = FileDownloadService();
 
   final TextEditingController _commentController = TextEditingController();
   final TextEditingController _messageController = TextEditingController();
@@ -997,10 +1011,11 @@ class _TaskTrackingScreenState extends State<TaskTrackingScreen> {
                                     ),
                                   ),
                                 ],
-                                if (item.executionNotes.isNotEmpty) ...[
+                                if (_cleanExecutionNote(item.executionNotes)
+                                    .isNotEmpty) ...[
                                   const SizedBox(height: 6),
                                   Text(
-                                    'Notes: ${item.executionNotes}',
+                                    'Notes: ${_cleanExecutionNote(item.executionNotes)}',
                                     style: const TextStyle(
                                       fontSize: 12,
                                       fontWeight: FontWeight.w600,
@@ -1225,50 +1240,154 @@ class _TaskTrackingScreenState extends State<TaskTrackingScreen> {
             message: 'Upload documents, images, or reports for this task.',
           )
         else
-          ...task.attachments.map((file) => GlassCard(
-                padding: const EdgeInsets.all(12),
-                child: Row(
-                  children: [
-                    const IconBadge(
-                      icon: Icons.insert_drive_file_rounded,
-                      color: AppColors.primary,
-                      size: 38,
+          ...task.attachments.map((file) {
+            final dlKey = '${file.id}_${file.filename}';
+            final isDownloading = _downloadingKeys.contains(dlKey);
+            final canDownload = file.fileUrl.trim().isNotEmpty;
+            return GlassCard(
+              padding: const EdgeInsets.all(12),
+              onTap: canDownload && !isDownloading
+                  ? () => _downloadAttachment(file)
+                  : null,
+              child: Row(
+                children: [
+                  const IconBadge(
+                    icon: Icons.insert_drive_file_rounded,
+                    color: AppColors.primary,
+                    size: 38,
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          file.filename,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontSize: 13.5,
+                            fontWeight: FontWeight.w700,
+                            color: AppColors.textPrimary,
+                          ),
+                        ),
+                        Text(
+                          [
+                            file.fileSizeDisplay,
+                            file.uploadedByName,
+                            if (file.uploadedAt != null)
+                              formatTaskDate(file.uploadedAt, withTime: true),
+                          ].where((s) => s.isNotEmpty).join(' • '),
+                          style: const TextStyle(
+                            fontSize: 11.5,
+                            color: AppColors.textSecondary,
+                          ),
+                        ),
+                      ],
                     ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            file.filename,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              fontSize: 13.5,
-                              fontWeight: FontWeight.w700,
-                              color: AppColors.textPrimary,
-                            ),
-                          ),
-                          Text(
-                            [
-                              file.fileSizeDisplay,
-                              file.uploadedByName,
-                              if (file.uploadedAt != null)
-                                formatTaskDate(file.uploadedAt, withTime: true),
-                            ].where((s) => s.isNotEmpty).join(' • '),
-                            style: const TextStyle(
-                              fontSize: 11.5,
-                              color: AppColors.textSecondary,
-                            ),
-                          ),
-                        ],
+                  ),
+                  const SizedBox(width: 8),
+                  if (isDownloading)
+                    const SizedBox(
+                      width: 22,
+                      height: 22,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2.2,
+                        color: AppColors.primary,
+                      ),
+                    )
+                  else
+                    IconButton(
+                      tooltip: canDownload ? 'Download file' : 'URL unavailable',
+                      onPressed: canDownload
+                          ? () => _downloadAttachment(file)
+                          : null,
+                      icon: Icon(
+                        Icons.download_rounded,
+                        color: canDownload
+                            ? AppColors.primary
+                            : AppColors.textMuted,
                       ),
                     ),
-                  ],
-                ),
-              )),
+                ],
+              ),
+            );
+          }),
       ],
     );
+  }
+
+  Future<void> _downloadAttachment(TaskAttachmentModel file) async {
+    final dlKey = '${file.id}_${file.filename}';
+    if (_downloadingKeys.contains(dlKey)) return;
+    setState(() => _downloadingKeys.add(dlKey));
+    try {
+      final result = await _downloadService.downloadFile(
+        rawUrl: file.fileUrl,
+        fileName: file.filename,
+      );
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            backgroundColor: AppColors.statusSuccessBg,
+            duration: const Duration(seconds: 5),
+            content: Row(
+              children: [
+                const Icon(
+                  Icons.check_circle_rounded,
+                  color: AppColors.statusSuccess,
+                  size: 20,
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    'Saved to ${result.displayPath}',
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.textPrimary,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            action: result.uri == null
+                ? null
+                : SnackBarAction(
+                    label: 'Open',
+                    textColor: AppColors.primaryDeep,
+                    onPressed: () async {
+                      final ok = await FileDownloadService.openFile(
+                        uri: result.uri!,
+                        mimeType: result.mimeType,
+                      );
+                      if (!ok && mounted) {
+                        showErrorSnack(
+                          context,
+                          'Cannot open file',
+                          'No app found to open this file. Check your Downloads folder.',
+                        );
+                      }
+                    },
+                  ),
+          ),
+        );
+    } catch (e) {
+      if (!mounted) return;
+      showErrorSnack(
+        context,
+        'Download failed',
+        e.toString().replaceFirst('Bad state: ', ''),
+      );
+    } finally {
+      if (mounted) {
+        setState(() => _downloadingKeys.remove(dlKey));
+      }
+    }
   }
 
   Widget _buildCommentsSection(TaskModel task) {

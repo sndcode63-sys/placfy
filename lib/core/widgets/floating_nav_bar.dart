@@ -126,21 +126,27 @@ class _NavButton extends StatelessWidget {
                       ]
                     : null,
               ),
-              child: Icon(
-                selected ? data.activeIcon : data.icon,
-                size: 21,
-                color: selected ? Colors.white : AppColors.textSecondary,
+              child: AnimatedScale(
+                scale: selected ? 1.05 : 0.94,
+                duration: const Duration(milliseconds: 200),
+                curve: Curves.easeOutCubic,
+                child: Icon(
+                  selected ? data.activeIcon : data.icon,
+                  size: 21,
+                  color: selected ? Colors.white : AppColors.textSecondary,
+                ),
               ),
             ),
             const SizedBox(height: 4),
-            Text(
-              data.label,
-              maxLines: 1,
+            AnimatedDefaultTextStyle(
+              duration: const Duration(milliseconds: 200),
+              curve: Curves.easeOutCubic,
               style: TextStyle(
                 fontSize: 10.5,
                 fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
                 color: selected ? AppColors.textPrimary : AppColors.textMuted,
               ),
+              child: Text(data.label, maxLines: 1),
             ),
           ],
         ),

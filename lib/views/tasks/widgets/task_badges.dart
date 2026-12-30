@@ -116,11 +116,16 @@ class TaskProgressBar extends StatelessWidget {
                 : AppColors.borderSubtle);
     return ClipRRect(
       borderRadius: BorderRadius.circular(height),
-      child: LinearProgressIndicator(
-        value: value,
-        minHeight: height,
-        backgroundColor: AppColors.surfaceField,
-        valueColor: AlwaysStoppedAnimation<Color>(barColor),
+      child: TweenAnimationBuilder<double>(
+        tween: Tween<double>(begin: 0, end: value),
+        duration: const Duration(milliseconds: 420),
+        curve: Curves.easeOutCubic,
+        builder: (context, animatedValue, _) => LinearProgressIndicator(
+          value: animatedValue,
+          minHeight: height,
+          backgroundColor: AppColors.surfaceField,
+          valueColor: AlwaysStoppedAnimation<Color>(barColor),
+        ),
       ),
     );
   }

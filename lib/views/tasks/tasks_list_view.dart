@@ -13,6 +13,7 @@ import '../../core/widgets/error_snack.dart';
 import '../../core/widgets/floating_nav_bar.dart';
 import '../../core/widgets/glass_card.dart';
 import '../../core/widgets/glass_dialog.dart';
+import '../../core/widgets/motion.dart';
 import '../../models/task_model.dart';
 import 'task_tracking_screen.dart';
 import 'widgets/task_badges.dart';
@@ -464,12 +465,18 @@ class _TasksListViewState extends State<TasksListView> {
                       'Tasks assigned to you will appear here. Pull down to refresh or adjust your filters.',
                 )
               else
-                ...state.tasks.map((task) => _TaskListCard(
-                      task: task,
-                      isGlobalActive:
-                          activeTimer.hasActiveTimer && activeTask?.id == task.id,
-                      onTap: () => _openTask(task),
-                    )),
+                for (var i = 0; i < state.tasks.length; i++)
+                  FadeSlideIn(
+                    key: ValueKey('task_anim_${state.tasks[i].id}'),
+                    delay: Duration(milliseconds: (i.clamp(0, 6)) * 45),
+                    offsetY: 12,
+                    child: _TaskListCard(
+                      task: state.tasks[i],
+                      isGlobalActive: activeTimer.hasActiveTimer &&
+                          activeTask?.id == state.tasks[i].id,
+                      onTap: () => _openTask(state.tasks[i]),
+                    ),
+                  ),
             ],
           ),
         );
