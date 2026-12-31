@@ -73,9 +73,6 @@ class FileDownloadService {
     final isApiHost = targetUri.host == apiUri.host;
 
     final headers = <String, dynamic>{};
-    if (isApiHost || targetUri.host.contains('ngrok')) {
-      headers[AppConstants.ngrokSkipHeader] = AppConstants.ngrokSkipHeaderValue;
-    }
     if (isApiHost) {
       final token = await _storage.getAccessToken();
       if (token != null && token.isNotEmpty) {

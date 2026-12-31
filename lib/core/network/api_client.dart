@@ -6,7 +6,8 @@ import '../storage/secure_storage_service.dart';
 
 class ApiClient {
   static const String liveBaseUrl = AppConstants.apiBaseUrl;
-  static const String localBaseUrl = AppConstants.apiLocalBaseUrl;
+  static const String _green = '\x1B[32m';
+  static const String _reset = '\x1B[0m';
 
   final Dio _dio;
   final SecureStorageService _storageService;
@@ -21,7 +22,6 @@ class ApiClient {
             connectTimeout: const Duration(seconds: 15),
             receiveTimeout: const Duration(seconds: 15),
             headers: {
-              AppConstants.ngrokSkipHeader: AppConstants.ngrokSkipHeaderValue,
               'Content-Type': 'application/json',
               'Accept': 'application/json',
             },
@@ -56,7 +56,9 @@ class ApiClient {
       onRequest: (o, handler) {
         final auth = o.headers['Authorization']?.toString() ?? 'NONE';
         final maskedAuth = auth.length > 25 ? '${auth.substring(0, 25)}...' : auth;
-        debugPrint('\n➡️  [API REQUEST] ${o.method} ${o.uri}');
+        debugPrint('\n$_green➡️  [API REQUEST] ${o.method} ${o.uri}$_reset');
+        debugPrint('$_green    Base URL      : ${o.baseUrl}$_reset');
+        debugPrint('$_green    Full URL      : ${o.uri}$_reset');
         debugPrint('    Authorization : $maskedAuth');
         debugPrint('    X-Entity-Id   : ${o.headers['X-Entity-Id']}');
         if (o.queryParameters.isNotEmpty) {
@@ -71,7 +73,7 @@ class ApiClient {
         handler.next(o);
       },
       onResponse: (r, handler) {
-        debugPrint('✅ [API RESPONSE] ${r.statusCode} ${r.requestOptions.method} ${r.requestOptions.uri}');
+        debugPrint('$_green✅ [API RESPONSE] ${r.statusCode} ${r.requestOptions.method} ${r.requestOptions.uri}$_reset');
         debugPrint('    Data          : ${_short(r.data)}');
         handler.next(r);
       },
@@ -89,10 +91,6 @@ class ApiClient {
     _dio.interceptors.add(
       InterceptorsWrapper(
         onRequest: (options, handler) async {
-          // Always ensure ngrok header is present
-          options.headers[AppConstants.ngrokSkipHeader] =
-              AppConstants.ngrokSkipHeaderValue;
-
           // Inject access token if available
           final token = await _storageService.getAccessToken();
           if (token != null && token.isNotEmpty) {
@@ -127,8 +125,6 @@ class ApiClient {
                     BaseOptions(
                       baseUrl: _dio.options.baseUrl,
                       headers: {
-                        AppConstants.ngrokSkipHeader:
-                        AppConstants.ngrokSkipHeaderValue,
                         'Content-Type': 'application/json',
                       },
                     ),

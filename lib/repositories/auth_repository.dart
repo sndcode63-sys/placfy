@@ -58,7 +58,12 @@ class AuthRepository {
             errorMsg = errs.first.toString();
           }
         } else if (responseData.containsKey('error')) {
-          errorMsg = responseData['error'].toString();
+          final err = responseData['error'];
+          if (err is Map && err['message'] != null) {
+            errorMsg = err['message'].toString();
+          } else {
+            errorMsg = err.toString();
+          }
         }
       }
       throw Exception(errorMsg);

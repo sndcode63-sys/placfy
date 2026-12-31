@@ -6,14 +6,9 @@ class AppConstants {
   // API BASE URLS & NETWORK CONFIGURATION
   // ==========================================
   static const String apiBaseUrl =
-      'https://nondiastatic-representational-liana.ngrok-free.dev/api/v1';
-  static const String apiLocalBaseUrl = 'http://127.0.0.1:8000/api/v1';
-  static const String ngrokSkipHeader = 'ngrok-skip-browser-warning';
-  static const String ngrokSkipHeaderValue = '69420';
+      'https://backend.placfy.com/api/v1';
 
-  // ==========================================
-  // API ENDPOINTS
-  // ==========================================
+
 
   // --- Auth Endpoints ---
   static const String authLogin = '/auth/login/';

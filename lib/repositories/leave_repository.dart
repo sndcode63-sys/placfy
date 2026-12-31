@@ -116,21 +116,13 @@ class LeaveRepository {
         return LeaveRequestModel.fromJson(
             response.data as Map<String, dynamic>);
       }
+      throw StateError('Unexpected server response for leave request.');
     } catch (e) {
       developer.log(
-          'API leave request submission fallback to local model: $e',
-          name: 'LeaveRepository');
+        'Failed to submit leave request: $e',
+        name: 'LeaveRepository',
+      );
+      rethrow;
     }
-
-    // Return locally generated leave request model if API returns non-200 (e.g. un-onboarded employee)
-    return LeaveRequestModel(
-      id: 'LR-${DateTime.now().millisecondsSinceEpoch % 10000}',
-      leaveType: leaveType,
-      startDate: startDate,
-      endDate: endDate,
-      daysCount: daysCount,
-      reason: reason,
-      status: LeaveStatus.pending,
-    );
   }
 }

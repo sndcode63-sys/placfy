@@ -164,37 +164,45 @@ class LeaveBloc extends Bloc<LeaveEvent, LeaveState> {
     }
     final entityId = state.activeEntityId ?? await _storage.getActiveEntityId();
 
-    final newRequest = await _leaveRepository.submitLeaveRequest(
-      slug,
-      entityId: entityId,
-      leaveType: event.leaveType,
-      startDate: event.startDate,
-      endDate: event.endDate,
-      daysCount: event.daysCount,
-      reason: event.reason,
-    );
+    try {
+      final newRequest = await _leaveRepository.submitLeaveRequest(
+        slug,
+        entityId: entityId,
+        leaveType: event.leaveType,
+        startDate: event.startDate,
+        endDate: event.endDate,
+        daysCount: event.daysCount,
+        reason: event.reason,
+      );
 
-    // Update balances locally
-    final updatedBalances = state.balances.map((balance) {
-      if (balance.leaveType == event.leaveType) {
-        final newUsed = balance.used + event.daysCount;
-        final newRemaining = (balance.totalAllocated - newUsed).clamp(0.0, balance.totalAllocated);
-        return LeaveBalanceModel(
-          leaveType: balance.leaveType,
-          totalAllocated: balance.totalAllocated,
-          used: newUsed,
-          remaining: newRemaining,
-        );
-      }
-      return balance;
-    }).toList();
+      // Update balances locally
+      final updatedBalances = state.balances.map((balance) {
+        if (balance.leaveType == event.leaveType) {
+          final newUsed = balance.used + event.daysCount;
+          final newRemaining =
+              (balance.totalAllocated - newUsed).clamp(0.0, balance.totalAllocated);
+          return LeaveBalanceModel(
+            leaveType: balance.leaveType,
+            totalAllocated: balance.totalAllocated,
+            used: newUsed,
+            remaining: newRemaining,
+          );
+        }
+        return balance;
+      }).toList();
 
-    emit(state.copyWith(
-      isSubmitting: false,
-      requests: [newRequest, ...state.requests],
-      balances: updatedBalances,
-      message: 'Leave application submitted to reporting manager successfully!',
-    ));
+      emit(state.copyWith(
+        isSubmitting: false,
+        requests: [newRequest, ...state.requests],
+        balances: updatedBalances,
+        message: 'Leave application submitted to reporting manager successfully!',
+      ));
+    } catch (e) {
+      emit(state.copyWith(
+        isSubmitting: false,
+        message: 'Failed to submit leave request. Please try again.',
+      ));
+    }
   }
 
   void _onCancelLeave(CancelLeaveEvent event, Emitter<LeaveState> emit) {
