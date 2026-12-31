@@ -8,8 +8,6 @@ class AppConstants {
   static const String apiBaseUrl =
       'https://backend.placfy.com/api/v1';
 
-
-
   // --- Auth Endpoints ---
   static const String authLogin = '/auth/login/';
   static const String authRefresh = '/auth/refresh/';
